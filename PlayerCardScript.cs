@@ -1,46 +1,73 @@
-﻿using System.Linq;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 namespace TraderScrolling
 {
-    public class PlayerCardScript : MonoBehaviour
+    // Was a MonoBehaviour (logic in Awake). Now a static class called from the patch postfix (see TraderScrollingScript).
+    public static class PlayerCardScript
     {
+        private static int _appliedToInstanceId;
 
-        private void Awake()
+        public static void Apply()
         {
-            //Adjusts Money position
             var rightPerson = GameObject.Find("Right Person");
-            
-            var list = rightPerson.GetComponentsInChildren<RectTransform>(true).ToList();
-            var money = list.FirstOrDefault(x => x.name == "Money");
-            var moneyRect = money.GetComponent<RectTransform>();
-            moneyRect.anchoredPosition = new Vector2(moneyRect.anchoredPosition.x + 60f, moneyRect.anchoredPosition.y);
-            //End of Money position Change
+            if (rightPerson == null)
+            {
+                return;
+            }
+
+            // Run once per UI instance
+            var id = rightPerson.GetInstanceID();
+            if (id == _appliedToInstanceId)
+            {
+                return;
+            }
+
+            RectTransform money = null;
+            RectTransform tileRect = null;
+            foreach (var rect in rightPerson.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (money == null && rect.name == "Money") money = rect;
+                if (tileRect == null && rect.name == "Background Tile") tileRect = rect;
+            }
+
+            HorizontalLayoutGroup moneyLayout = null;
+            foreach (var layout in rightPerson.GetComponentsInChildren<HorizontalLayoutGroup>(true))
+            {
+                if (layout.name == "Money") { moneyLayout = layout; break; }
+            }
+
+            Image tileImage = null;
+            Image background = null;
+            foreach (var image in rightPerson.GetComponentsInChildren<Image>(true))
+            {
+                if (tileImage == null && image.name == "Background Tile") tileImage = image;
+                if (background == null && image.name == "Background") background = image;
+            }
+
+            var tileTransform = rightPerson.transform.Find("Background Tile");
+
+            if (money == null || moneyLayout == null || tileImage == null || tileTransform == null || tileRect == null || background == null)
+            {
+                TraderScrolling.LogSource.LogWarning("Player card: expected UI elements not found, skipping.");
+                return;
+            }
+
+            // Adjusts Money position
+            money.anchoredPosition = new Vector2(money.anchoredPosition.x + 60f, money.anchoredPosition.y);
 
             // Change spacing
-            var list2 = rightPerson.GetComponentsInChildren<HorizontalLayoutGroup>(true).ToList();
-            var money2 = list2.FirstOrDefault(x => x.name == "Money");
-            money2.spacing = 10;
-            // End of Money Spacing
+            moneyLayout.spacing = 10;
 
             // Make tile simple
-            var tile = rightPerson.GetComponentsInChildren<Image>(true).ToList();
-            var tileImage = tile.FirstOrDefault(x => x.name == "Background Tile");
             tileImage.type = Image.Type.Simple;
-
-            var foundObject = rightPerson.transform.Find("Background Tile");
-            foundObject.gameObject.SetActive(true);
-
-            var tileList = rightPerson.GetComponentsInChildren<RectTransform>(true).ToList();
-            var tileRect = tileList.FirstOrDefault(x => x.name == "Background Tile");
+            tileTransform.gameObject.SetActive(true);
             tileRect.sizeDelta = new Vector2(500f, 0);
 
-
             // Change Colour alpha to max for background
-            var background = tile.FirstOrDefault(x => x.name == "Background");
             background.color = new Color(0, 0, 0, 1);
 
+            _appliedToInstanceId = id;
         }
     }
 }
