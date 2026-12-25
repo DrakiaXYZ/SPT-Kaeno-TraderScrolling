@@ -5,7 +5,7 @@ param (
 
 # Configuration
 $packageDir = '.\Package'
-$artifactDir = '.\bin\Package\netstandard2.1'
+$artifactDir = '.\bin\Package\net10.0'
 
 # Make sure our CWD is where the script lives
 Set-Location $PSScriptRoot

@@ -1,5 +1,5 @@
 ﻿using System.Reflection;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using EFT.UI;
 using HarmonyLib;
 using Comfort.Common;
@@ -16,15 +16,9 @@ namespace TraderScrolling
         [PatchPostfix]
         public static void PatchPostFix()
         {
-            var gameObject = Singleton<MenuUI>.Instance.gameObject;
-            var check = gameObject.GetComponentInChildren<TraderScrollingScript>();
-
-
-            if (check != null)
-            {
-                return;
-            }
-            gameObject.AddComponent<TraderScrollingScript>();
+            // IL2CPP: custom MonoBehaviours need class injection, so the old "AddComponent<Script>()"
+            // (which only ran Awake once) is now a direct, idempotent call.
+            TraderScrollingScript.Apply();
         }
     }
 }
