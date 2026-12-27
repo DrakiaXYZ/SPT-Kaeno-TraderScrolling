@@ -1,6 +1,5 @@
-﻿using Comfort.Common;
-using EFT.UI;
-using System.Linq;
+﻿using EFT.UI;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,10 +8,15 @@ namespace TraderScrolling
     public class TraderScrollingScript : MonoBehaviour
     {
         private static ScrollRect _referenceScrollRect;
+
+        public TraderScrollingScript(IntPtr pointer) : base(pointer)
+        {
+        }
+
         private void Awake()
         {
-            var traderCards = GameObject.Find("TraderCards");
-			var countCards = traderCards.transform.childCount;
+            var traderCards = MenuUI.Instance.TraderScreensGroup._traderCardsContainer.gameObject;
+            var countCards = traderCards.transform.childCount;
             
             if (countCards <= 9)
             {
@@ -20,10 +24,14 @@ namespace TraderScrolling
                 return;
             }
             
-            var menuUI = Singleton<MenuUI>.Instance.gameObject;
-            var list = menuUI.GetComponentsInChildren<RectTransform>(true).ToList();
-            var container = list.FirstOrDefault(x => x.name == "Container");
+            // Other menu screens also have an object named "Container", so use the parent of the trader cards
+            var container = traderCards.transform.parent;
             
+            // The row has no graphic of its own, so scrolling or dragging between cards would hit the panel behind it
+            var background = traderCards.AddComponent<Image>();
+            background.color = Color.clear;
+            background.raycastTarget = true;
+
             var scrollrect = traderCards.AddComponent<ScrollRect>();
             var traderCardsRect = traderCards.GetComponent<RectTransform>();
             var containerRect = container.GetComponent<RectTransform>();

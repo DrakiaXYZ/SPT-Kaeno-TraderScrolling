@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using EFT.UI;
+using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,11 +8,15 @@ namespace TraderScrolling
 {
     public class PlayerCardScript : MonoBehaviour
     {
+        public PlayerCardScript(IntPtr pointer) : base(pointer)
+        {
+        }
 
         private void Awake()
         {
             //Adjusts Money position
-            var rightPerson = GameObject.Find("Right Person");
+            // There are two objects named "Right Person", so use the game's own reference to the one in the top panel
+            var rightPerson = MenuUI.Instance.TraderScreensGroup._playerPanel.gameObject;
             
             var list = rightPerson.GetComponentsInChildren<RectTransform>(true).ToList();
             var money = list.FirstOrDefault(x => x.name == "Money");

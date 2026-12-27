@@ -1,8 +1,7 @@
 ﻿using System.Reflection;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using EFT.UI;
 using HarmonyLib;
-using Comfort.Common;
 
 namespace TraderScrolling
 {
@@ -16,7 +15,7 @@ namespace TraderScrolling
         [PatchPostfix]
         public static void PatchPostFix()
         {
-            var gameObject = Singleton<MenuUI>.Instance.gameObject;
+            var gameObject = MenuUI.Instance.gameObject;
             var check = gameObject.GetComponentInChildren<TraderScrollingScript>();
 
 

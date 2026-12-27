@@ -1,8 +1,7 @@
-﻿using SPT.Reflection.Patching;
-using SPT.Reflection.Utils;
+﻿using SPTushonka.Reflection.Patching;
 using EFT.UI;
+using HarmonyLib;
 using System.Reflection;
-using Comfort.Common;
 
 namespace TraderScrolling
 {
@@ -10,13 +9,13 @@ namespace TraderScrolling
     {
         protected override MethodBase GetTargetMethod()
         {
-            return typeof(DisplayMoneyPanelTMPText).GetMethod("Show", PatchConstants.PublicFlags);
+            return AccessTools.Method(typeof(DisplayMoneyPanelTMPText), nameof(DisplayMoneyPanelTMPText.Show));
         }
 
         [PatchPostfix]
         public static void PatchPostFix()
         {
-            var gameObject = Singleton<MenuUI>.Instance.gameObject;
+            var gameObject = MenuUI.Instance.gameObject;
             var check = gameObject.GetComponentInChildren<PlayerCardScript>();
 
             if (check != null)
